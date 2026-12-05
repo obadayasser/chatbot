@@ -1,26 +1,160 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ──────────────────────────────────────────────────────────────
+   "Ink & Paper" — a study-notebook identity:
+   warm parchment, deep ink, teal fountain-pen, highlighter marker,
+   terracotta margin rule. Hard offset shadows instead of glows.
+   ────────────────────────────────────────────────────────────── */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@theme {
+  --color-paper: #f3eee3;
+  --color-paper-deep: #e9e1d0;
+  --color-sheet: #fbf8f1;
+  --color-ink: #1d1b16;
+  --color-ink-soft: #5b554a;
+  --color-ink-faint: #8a8172;
+  --color-rule: #dcd2bf;
+  --color-pen: #0e4f4c;
+  --color-pen-bright: #13706a;
+  --color-pen-wash: #d8e6e1;
+  --color-marker: #f5cf4a;
+  --color-marker-soft: #fbe9a6;
+  --color-margin: #c8553d;
+  --color-margin-wash: #f3dcd3;
+  --color-sage: #4f7a5a;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --animate-rise: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-ink-dot: ink-dot 1.2s ease-in-out infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes ink-dot {
+    0%,
+    80%,
+    100% {
+      transform: scale(0.6);
+      opacity: 0.35;
+    }
+    40% {
+      transform: scale(1);
+      opacity: 1;
+    }
   }
 }
 
+@theme inline {
+  --font-sans: var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), var(--font-reem-kufi), ui-serif, Georgia, serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  /* Dotted grid like an engineering notebook */
+  background-color: var(--color-paper);
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--color-ink) 14%, transparent) 1px,
+    transparent 1.2px
+  );
+  background-size: 22px 22px;
+  background-attachment: fixed;
+}
+
+::selection {
+  background: var(--color-marker);
+  color: var(--color-ink);
+}
+
+/* Highlighter swipe — used on active tabs, bold text and key phrases */
+@utility marker {
+  background-image: linear-gradient(
+    100deg,
+    transparent 0.2em,
+    color-mix(in oklab, var(--color-marker) 85%, transparent) 0.35em,
+    var(--color-marker) 50%,
+    color-mix(in oklab, var(--color-marker) 70%, transparent) calc(100% - 0.3em),
+    transparent calc(100% - 0.1em)
+  );
+  background-size: 100% 0.62em;
+  background-position: 0 88%;
+  background-repeat: no-repeat;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding-inline: 0.15em;
+}
+
+/* Hard offset "printed" shadow; press effect on :active */
+@utility shadow-press {
+  box-shadow: 3px 3px 0 0 var(--color-ink);
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    background-color 0.15s ease;
+  &:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 0 var(--color-ink);
+  }
+  &:active:not(:disabled) {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 0 var(--color-ink);
+  }
+}
+
+@utility shadow-sheet {
+  box-shadow:
+    0 1px 0 0 var(--color-rule),
+    6px 6px 0 -1px var(--color-paper-deep),
+    6px 6px 0 0 var(--color-ink);
+}
+
+/* Thin, ink-toned scrollbars */
+@utility scroll-ink {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-ink-faint) transparent;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-pen);
+    outline-offset: 2px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
