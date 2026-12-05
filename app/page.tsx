@@ -29,6 +29,15 @@ function createNewSession(locale: Locale, title: string): ChatSession {
   };
 }
 
+/** First words of the question, cut at a word boundary. */
+function toSessionTitle(text: string, max = 48): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max);
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${(lastSpace > 20 ? cut.slice(0, lastSpace) : cut).replace(/[\s,.:;،؛؟?]+$/, "")}…`;
+}
+
 const KNOWN_ERROR_CODES: ChatErrorCode[] = [
   "missing_key",
   "invalid_key",
@@ -153,7 +162,7 @@ export default function HomePage() {
 
     const updatedSession: ChatSession = {
       ...currentSession,
-      title: currentSession.messages.length === 0 ? trimmed.slice(0, 42) : currentSession.title,
+      title: currentSession.messages.length === 0 ? toSessionTitle(trimmed) : currentSession.title,
       locale,
       updatedAt: Date.now(),
       messages: [...currentSession.messages, userMsg],
